@@ -1044,46 +1044,48 @@ html, body {
   var cacheCsv = {};
 
   function parseLinhaCsv(linha) {
+    // Aceita CSV separado por ponto e vírgula com campos entre aspas
+    // simples (base histórica) ou duplas (formato atual de Porto Alegre).
     var resultado = [];
     var i = 0;
     var n = linha.length;
-    while (i <= n) {
-      if (i === n) {
-        if (resultado.length === 0 || linha.charAt(linha.length - 1) === ";") {
-          resultado.push("");
-        }
-        break;
-      }
-      if (linha.charAt(i) === "'") {
-        var sb = "";
+
+    while (i < n) {
+      var valor = "";
+      var aspas = null;
+
+      if (linha.charAt(i) === '"' || linha.charAt(i) === "'") {
+        aspas = linha.charAt(i);
         i++;
-        while (i < n) {
-          if (linha.charAt(i) === "'") {
-            // Aspas duplicadas dentro de um campo representam apóstrofo,
-            // exceto quando a segunda aspa fecha um campo vazio ('').
-            if (i + 1 < n && linha.charAt(i + 1) === "'" &&
-                i + 2 < n && linha.charAt(i + 2) !== ";") {
-              sb += "'";
-              i += 2;
-            } else {
-              i++;
-              break;
-            }
+      }
+
+      while (i < n) {
+        var caractere = linha.charAt(i);
+
+        if (aspas !== null && caractere === aspas) {
+          // Aspas duplicadas dentro de um campo representam uma aspa literal.
+          if (i + 1 < n && linha.charAt(i + 1) === aspas) {
+            valor += aspas;
+            i += 2;
           } else {
-            sb += linha.charAt(i);
+            aspas = null;
             i++;
           }
+        } else if (aspas === null && caractere === ";") {
+          break;
+        } else {
+          valor += caractere;
+          i++;
         }
-        resultado.push(sb);
-        while (i < n && linha.charAt(i) !== ";") i++;
-        if (i < n) { i++; if (i === n) resultado.push(""); } else { break; }
-      } else {
-        var inicio = i;
-        while (i < n && linha.charAt(i) !== ";") i++;
-        resultado.push(linha.substring(inicio, i));
-        if (i < n) { i++; if (i === n) resultado.push(""); } else { break; }
       }
+
+      resultado.push(valor);
+      if (i < n && linha.charAt(i) === ";") i++;
     }
+
+    // Preserva a última coluna vazia quando a linha termina em delimitador.
+    if (n > 0 && linha.charAt(n - 1) === ";") resultado.push("");
+    if (n === 0) resultado.push("");
     return resultado;
   }
 
