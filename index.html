@@ -1047,6 +1047,9 @@ white-space: nowrap;
     var fonte = FONTES[cidadeId];
     var anos = anoUnico ? [anoUnico] : fonte.anosDisponiveis;
     var logradouroBusca = normalizarLogradouro(logradouro);
+    if (!logradouroBusca) {
+      return Promise.reject(new Error("Digite o nome da rua ou avenida. Informe pelo menos o nome do logradouro, não apenas \"Rua\", \"Avenida\" ou outra abreviação."));
+    }
     var numeroBusca = numero ? numero.trim() : null;
     var registros = [];
     var anosComErro = [];
