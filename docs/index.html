@@ -1211,7 +1211,7 @@ html, body {
     // Detecta o novo layout pelo identificador numérico seguido de uma data.
     var deslocamento = (
       campos.length >= 19 &&
-      /^\\d+$/.test(String(campos[0] || "").trim()) &&
+      /^\d+$/.test(String(campos[0] || "").trim()) &&
       parseDataPoa(campos[1]) !== null
     ) ? 1 : 0;
 
