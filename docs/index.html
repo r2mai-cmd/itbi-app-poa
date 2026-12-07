@@ -1109,9 +1109,10 @@ html, body {
       .replace(/\s+/g, " ")
       .trim();
 
-    // Se o usuário informar somente o tipo da via (ex.: "rua"),
-    // não deixar a busca vazia, pois isso faria todos os registros coincidirem.
-    return normalizado || normalizarParaBusca(s);
+    // Tipo de via sem nome não é um logradouro pesquisável.
+    // Retornar vazio permite que buscar() interrompa a consulta com aviso,
+    // em vez de tratar "Rua" ou "Avenida" como termo genérico da base.
+    return normalizado;
   }
 
   function parseDataPoa(texto) {
@@ -1777,6 +1778,9 @@ html, body {
     var fonte = FONTES[cidadeId];
     var anos = anoUnico ? [anoUnico] : fonte.anosDisponiveis;
     var logradouroBusca = normalizarLogradouro(logradouro);
+    if (!logradouroBusca) {
+      return Promise.reject(new Error("Digite o nome da rua ou avenida. Pesquise pelo nome do logradouro, não apenas por \"Rua\", \"Avenida\" ou outra abreviação."));
+    }
     var numeroBusca = numero ? numero.trim() : null;
     var unidadeBusca = unidade ? unidade.trim() : null;
     var registros = [];
