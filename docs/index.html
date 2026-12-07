@@ -1408,7 +1408,7 @@ html, body {
 
         // Evita que navegador/CDN reutilize uma cópia antiga do CSV após a
         // publicação de uma nova estrutura de colunas pela prefeitura.
-        var url = arquivoLocal + "?v=20261207-2";
+        var url = arquivoLocal + "?v=20261207-3";
         return fetch(url, { cache: "no-store" }).then(function (resp) {
           if (!resp.ok) {
             throw new Error("HTTP " + resp.status + " ao carregar " + arquivoLocal);
@@ -2344,9 +2344,10 @@ html, body {
 
   function executarBusca(forcarAtualizacao, abrirDetalheAutomaticamente) {
     var logradouro = elEndereco.value.trim();
-    if (!logradouro) {
+    var termoNormalizado = normalizarLogradouro(logradouro);
+    if (!termoNormalizado) {
       elFaixaErro.classList.add("ativa");
-      elTextoErro.textContent = "Digite ao menos parte do nome da rua/avenida.";
+      elTextoErro.textContent = "Digite o nome da rua ou avenida. Pesquise pelo nome do logradouro, não apenas por \"Rua\", \"Avenida\" ou outra abreviação.";
       return;
     }
 
