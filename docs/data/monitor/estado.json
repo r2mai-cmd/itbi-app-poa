@@ -1,6 +1,6 @@
 {
   "belo-horizonte": {
-    "fingerprint": "1303fa7a5b1bc5389d4866ce88b1d365bab3edc262980f0fdeaf204c001cd8f7",
+    "fingerprint": "ea6a86111547342d3234a479b9eb29f553e69bc44bf78d8353178fcd8be4fa72",
     "nome": "Belo Horizonte",
     "package_name": "ITBI Relatórios",
     "recursos": [
@@ -285,6 +285,16 @@
         "url": "https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a/resource/0773a6b9-b107-4692-9b85-760221ec3abb/download/pda_itbi_relatorio_202603.csv"
       },
       {
+        "created": "2026-12-04T14:09:11.282780",
+        "format": "CSV",
+        "hash": "80819b32318b7a80b9f1b844d3f80789",
+        "id": "bf68b894-7144-440b-a6c8-1a39a3fc9042",
+        "last_modified": "2026-12-04T14:09:11.105471",
+        "name": "2026 - Outubro - ITBI Relatórios",
+        "size": 408344,
+        "url": "https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a/resource/bf68b894-7144-440b-a6c8-1a39a3fc9042/download/pda_itbi_relatorio_202610.csv"
+      },
+      {
         "created": "2026-11-03T14:13:58.178351",
         "format": "CSV",
         "hash": "78658bcb3443b2b247f282c3adcd0caf",
@@ -327,7 +337,7 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.pbh.gov.br/api/3/action/package_show?id=itbi-relatorios",
-    "verificado_em": "2026-11-30T20:52:41.928451+00:00"
+    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
   },
   "fortaleza": {
     "fingerprint": "e1128cc159da1faeb4b79f3d545b0619bb8442ba9845585cc9126de0adb2f011",
@@ -347,10 +357,10 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.fortaleza.ce.gov.br/api/3/action/package_show?id=dados_abertos_itbi_transacoes_imobiliarias",
-    "verificado_em": "2026-11-30T20:52:41.928451+00:00"
+    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
   },
   "porto-alegre": {
-    "fingerprint": "5409d491358508c5f6250b305f419f448dc0f12c7e182ea0c314a008f8873c5d",
+    "fingerprint": "44e8531c832914d244dbb3b746c083598741d15b589173d876daaaad47578086",
     "nome": "Porto Alegre",
     "package_name": "ITBI",
     "recursos": [
@@ -359,7 +369,7 @@
         "format": "PDF",
         "hash": "",
         "id": "b0fe9643-82bb-4b91-be26-b6292b7aeac7",
-        "last_modified": "2026-11-26T19:12:03.209489",
+        "last_modified": "2026-12-06T05:05:44.803428",
         "name": "Dicionário de Dados",
         "size": 368786,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/b0fe9643-82bb-4b91-be26-b6292b7aeac7/download/dicionario-de-dados.pdf"
@@ -369,9 +379,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "60256fcf-9ae6-4adf-b0b4-b6b45fb4b34b",
-        "last_modified": "2026-11-26T19:12:04.832983",
+        "last_modified": "2026-12-06T05:05:47.489255",
         "name": "ITBI 2020",
-        "size": 1565694,
+        "size": 1565732,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/60256fcf-9ae6-4adf-b0b4-b6b45fb4b34b/download/itbi-2020.zip"
       },
       {
@@ -379,9 +389,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "150848b4-0d01-4ffb-96e0-f5f2a276f5ef",
-        "last_modified": "2026-11-26T19:12:06.384312",
+        "last_modified": "2026-12-06T05:05:49.851737",
         "name": "ITBI 2021",
-        "size": 1993511,
+        "size": 1993625,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/150848b4-0d01-4ffb-96e0-f5f2a276f5ef/download/itbi-2021.zip"
       },
       {
@@ -389,9 +399,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "102520c0-3edc-4f85-947f-6a98b96ed160",
-        "last_modified": "2026-11-26T19:12:08.761456",
+        "last_modified": "2026-12-06T05:05:51.442394",
         "name": "ITBI 2022",
-        "size": 2083276,
+        "size": 2083369,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/102520c0-3edc-4f85-947f-6a98b96ed160/download/itbi-2022.zip"
       },
       {
@@ -399,9 +409,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "2a4b0aee-7126-4323-936d-5f82fd04aeef",
-        "last_modified": "2026-11-26T19:12:10.191877",
+        "last_modified": "2026-12-06T05:05:53.106582",
         "name": "ITBI 2023",
-        "size": 2036579,
+        "size": 2036473,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/2a4b0aee-7126-4323-936d-5f82fd04aeef/download/itbi-2023.zip"
       },
       {
@@ -409,9 +419,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "4947bed6-6be6-40e6-a120-42957e745da5",
-        "last_modified": "2026-11-26T19:12:11.638012",
+        "last_modified": "2026-12-06T05:05:54.515811",
         "name": "ITBI 2024",
-        "size": 1979189,
+        "size": 1979074,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/4947bed6-6be6-40e6-a120-42957e745da5/download/itbi-2024.zip"
       },
       {
@@ -419,9 +429,9 @@
         "format": "ZIP",
         "hash": "",
         "id": "e46f56f3-ac8a-4513-b155-5d3038a275b2",
-        "last_modified": "2026-11-26T19:12:13.392838",
+        "last_modified": "2026-12-06T05:05:55.966155",
         "name": "ITBI 2025",
-        "size": 2189191,
+        "size": 2189240,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/e46f56f3-ac8a-4513-b155-5d3038a275b2/download/itbi-2025.zip"
       },
       {
@@ -429,18 +439,18 @@
         "format": "ZIP",
         "hash": "",
         "id": "b4cf6e78-6cb9-41f7-8ef7-57dc67feda0c",
-        "last_modified": "2026-11-26T19:12:14.807790",
+        "last_modified": "2026-12-06T05:05:57.381484",
         "name": "ITBI 2026",
-        "size": 1947094,
+        "size": 2005990,
         "url": "https://dadosabertos.poa.br/dataset/dd8ee5be-06f4-4107-a3bf-5e15aebba6c1/resource/b4cf6e78-6cb9-41f7-8ef7-57dc67feda0c/download/itbi-2026.zip"
       }
     ],
     "tipo": "ckan",
     "url": "https://dadosabertos.poa.br/api/3/action/package_show?id=itbi",
-    "verificado_em": "2026-11-30T20:52:41.928451+00:00"
+    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
   },
   "recife": {
-    "fingerprint": "0db06ba35c8299f3444dd2a81c6a357e0b9e394fa843b7ce646b4ef665853e19",
+    "fingerprint": "71604af8d104a92a246acabf77427c612a4dc31e825113169170eb8d32ea7777",
     "nome": "Recife",
     "package_name": "Imposto sobre Transmissão de Bens Imóveis (ITBI)",
     "recursos": [
@@ -569,24 +579,24 @@
         "format": "CSV",
         "hash": "",
         "id": "fc95e204-a121-4b7a-94b2-e4420539c0d1",
-        "last_modified": "2026-11-03T02:05:00.698813",
+        "last_modified": "2026-12-03T02:06:21.050430",
         "name": "ITBI 2026 - Imposto sobre a Transmissão de Bens Imóveis",
-        "size": 3211008,
+        "size": 3581364,
         "url": "https://dados.recife.pe.gov.br:443/dataset/ae32808e-ab98-4fe4-bacf-a72b2ac14551/resource/fc95e204-a121-4b7a-94b2-e4420539c0d1/download/itbi_2026.csv"
       }
     ],
     "tipo": "ckan",
     "url": "https://dados.recife.pe.gov.br/api/3/action/package_show?id=imposto-sobre-transmissao-de-bens-imoveis-itbi",
-    "verificado_em": "2026-11-30T20:52:41.928451+00:00"
+    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
   },
   "sao-paulo": {
-    "content_length": 189165,
-    "fingerprint": "0d9f04b3e7ed5ea01de67de2d8b6e1f860c758acc1511fabbbe797ba70b2f6d8",
+    "content_length": 189152,
+    "fingerprint": "0bdc74e69c0e78666bcea8ee9d77d0f26181b3df300764d90c588f289a937ffc",
     "last_modified_http": null,
     "nome": "São Paulo",
     "tipo": "pagina",
     "titulo": "<!DOCTYPE html> <html class=\"ltr\" dir=\"ltr\" lang=\"pt-BR\"> <head> <title>Dados das Transações I",
     "url": "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501",
-    "verificado_em": "2026-11-30T20:52:41.928451+00:00"
+    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
   }
 }
