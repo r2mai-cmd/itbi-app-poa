@@ -1402,9 +1402,36 @@ html, body {
       chaveCache: function (ano) { return "poa_" + ano; },
       baixarCsv: function (ano) {
         var arquivoLocal = this.arquivoLocalPorAno[ano];
-        return fetch(arquivoLocal).then(function (resp) {
-          if (!resp.ok) throw new Error("HTTP " + resp.status + " (arquivo local " + arquivoLocal + ")");
+        if (!arquivoLocal) {
+          return Promise.reject(new Error("Arquivo CSV não configurado para Porto Alegre em " + ano + "."));
+        }
+
+        // Evita que navegador/CDN reutilize uma cópia antiga do CSV após a
+        // publicação de uma nova estrutura de colunas pela prefeitura.
+        var url = arquivoLocal + "?v=20261207-2";
+        return fetch(url, { cache: "no-store" }).then(function (resp) {
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status + " ao carregar " + arquivoLocal);
+          }
           return resp.text();
+        }).then(function (texto) {
+          if (!texto || !texto.trim()) {
+            throw new Error("O arquivo " + arquivoLocal + " foi carregado vazio.");
+          }
+
+          if (ano === 2026) {
+            var primeiraLinha = texto.split(/\r?\n/, 1)[0];
+            var cabecalho = parseLinhaCsv(primeiraLinha);
+            var cabecalhoValido = cabecalho.length >= 19 &&
+              normalizarParaBusca(cabecalho[0]) === "NUMERO_GUIA" &&
+              normalizarParaBusca(cabecalho[1]) === "DATA_ESTIMATIVA" &&
+              normalizarParaBusca(cabecalho[6]) === "LOGRADOURO";
+            if (!cabecalhoValido) {
+              throw new Error("O CSV 2026 recebido não tem o formato esperado (19 colunas, começando por numero_guia). Atualize a página e tente novamente.");
+            }
+          }
+
+          return texto;
         });
       },
       processarCsv: function (texto, ano) {
@@ -1417,6 +1444,12 @@ html, body {
             var reg = converterRegistroPoa(parseLinhaCsv(linha), ano);
             if (reg) registros.push(corrigirValorPoaConhecido(reg));
           } catch (e) { /* ignora linha malformada */ }
+        }
+
+        // A base oficial de 2026 contém dezenas de milhares de linhas.
+        // Se nenhuma for interpretada, não apresentar um falso "0 resultados".
+        if (ano === 2026 && registros.length === 0) {
+          throw new Error("O CSV 2026 foi baixado, mas nenhuma transação pôde ser interpretada. Verifique a estrutura do arquivo publicado.");
         }
         return registros;
       }
