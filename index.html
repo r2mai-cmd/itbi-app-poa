@@ -958,13 +958,17 @@ white-space: nowrap;
       chaveCache: function (ano) { return "poa_" + ano; },
       baixarCsv: function (ano) {
         var arquivoLocal = this.arquivoLocalPorAno[ano];
+        var urlRemota = this.urlPorAno[ano];
         if (arquivoLocal) {
           return fetch(arquivoLocal).then(function (resp) {
             if (!resp.ok) throw new Error("HTTP " + resp.status + " (arquivo local " + arquivoLocal + ")");
             return resp.text();
+          }).catch(function () {
+            // Se o CSV local não estiver disponível na publicação, recorre à fonte oficial.
+            return baixarTexto(urlRemota);
           });
         }
-        return baixarTexto(this.urlPorAno[ano]);
+        return baixarTexto(urlRemota);
       },
       processarCsv: function (texto, ano) {
         var linhas = texto.split("\n");
