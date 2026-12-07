@@ -1103,11 +1103,15 @@ html, body {
   // Exemplos: "Av. Prof. Oscar" = "Avenida Professor Oscar".
   function normalizarLogradouro(s) {
     // Uniformiza o tipo da via sem remover partes do nome próprio.
-    return normalizarParaBusca(s)
+    var normalizado = normalizarParaBusca(s)
       .replace(/\b(AVENIDA|AV\.?|RUA|R\.?|TRAVESSA|TV\.?|ALAMEDA|AL\.?|ESTRADA|EST\.?|RODOVIA|ROD\.?|PRACA|PCA\.?|LARGO)\b/g, " ")
       .replace(/\b(DE|DA|DO|DAS|DOS|E)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
+
+    // Se o usuário informar somente o tipo da via (ex.: "rua"),
+    // não deixar a busca vazia, pois isso faria todos os registros coincidirem.
+    return normalizado || normalizarParaBusca(s);
   }
 
   function parseDataPoa(texto) {
