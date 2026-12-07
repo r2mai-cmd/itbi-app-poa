@@ -67,7 +67,7 @@ def cell_text(value):
 
 def write_csv(path, rows):
     with path.open("w", encoding="utf-8-sig", newline="") as stream:
-        writer = csv.writer(stream, delimiter=";", quoting=csv.QUOTE_MINIMAL)
+        writer = csv.writer(stream, delimiter=";", quotechar="'", quoting=csv.QUOTE_MINIMAL)
         writer.writerows(rows)
 
 
