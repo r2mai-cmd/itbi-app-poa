@@ -70,6 +70,7 @@ def rebuild_sp_statistics():
     """Rebuild complete-month SP dashboard aggregates while preserving prior history."""
     import csv
     import json
+    import re
     from collections import defaultdict
     from datetime import datetime
 
