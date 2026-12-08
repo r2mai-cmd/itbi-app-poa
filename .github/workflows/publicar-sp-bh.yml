@@ -1,4 +1,5 @@
 name: Publicar bases de ITBI — São Paulo e Belo Horizonte
+# Reconstrói também o JSON mensal de São Paulo após importar o CSV.
 
 on:
   push:
