@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
-"""Publica SP a partir do CSV já validado no clone e valida BH sem sobrescrever sua base."""
+"""Publica SP a partir do CSV validado no clone e valida BH sem sobrescrever sua base."""
 import csv
 import io
 import sys
+from datetime import datetime
 from atualizar_outras_cidades import (
-    DATA, decode_csv, get, parse_date, validate_rows, write_atomic
+    DATA, decode_csv, get, validate_rows, write_atomic
 )
 
-CLONE_SP_URL = "https://raw.githubusercontent.com/r2mai-cmd/Itbidata-clone-tester/main/docs/data/itbi-sp-2026.csv"
+CLONE_SP_URL = "https://raw.githubusercontent.com/r2mai-cmd/Itbidata-clone-tester/main/docs/data/itbi-sp-2026.csv?v=20261208-3"
 
 def read_semicolon_csv(text):
     return list(csv.reader(io.StringIO(text), delimiter=";", quotechar='"'))
 
 def row_latest_date(row):
-    parsed = [parse_date(value) for value in row[:2]]
-    parsed = [value for value in parsed if value is not None]
+    parsed = []
+    for value in row[:2]:
+        value = str(value or "").strip()[:19]
+        for fmt in ("%d/%m/%Y", "%Y/%m/%d %H:%M:%S", "%Y-%m-%d", "%Y-%m-%dT%H:%M:%S"):
+            try:
+                parsed.append(datetime.strptime(value[:len(datetime.now().strftime(fmt))], fmt).date())
+                break
+            except ValueError:
+                continue
     return max(parsed) if parsed else None
 
 def update_sp_from_validated_clone():
@@ -24,7 +32,6 @@ def update_sp_from_validated_clone():
     if not new_rows or max(len(row) for row in new_rows) < 18:
         raise RuntimeError("O CSV de São Paulo do clone veio vazio ou fora do layout de 18 colunas")
 
-    # Mantém todo o histórico anterior a 2025 que existe somente na produção.
     legacy = []
     for row in old_rows:
         latest = row_latest_date(row)
@@ -40,11 +47,15 @@ def update_sp_from_validated_clone():
             seen.add(normalized)
             merged.append(list(normalized))
 
-    latest, count = validate_rows(merged, "São Paulo consolidado", min_rows=1000)
-    if latest.year != 2026:
-        raise RuntimeError(f"São Paulo: data mais recente inesperada: {latest}; registros consolidados: {count}")
+    dates = [row_latest_date(row) for row in new_rows]
+    dates = [value for value in dates if value is not None]
+    if len(merged) < 1000 or not dates:
+        raise RuntimeError(f"São Paulo: base consolidada inválida ({len(merged)} linhas; datas válidas: {len(dates)})")
+    latest = max(dates)
+    if latest.year != 2026 or latest.month < 11:
+        raise RuntimeError(f"São Paulo: data mais recente inesperada: {latest}; registros consolidados: {len(merged)}")
     write_atomic(old_path, merged)
-    print(f"São Paulo: {count} registros; histórico anterior a 2025 preservado; data mais recente {latest}")
+    print(f"São Paulo: {len(merged)} registros; histórico anterior a 2025 preservado; data mais recente {latest}")
 
 def validate_bh_production():
     path = DATA / "itbi-bh-2026.csv"
