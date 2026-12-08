@@ -5,6 +5,8 @@ import io
 import json
 import re
 import sys
+import time
+import unicodedata
 import urllib.request
 from datetime import date, datetime
 from pathlib import Path
@@ -17,12 +19,22 @@ BH_API = "https://dados.pbh.gov.br/api/3/action/package_show?id=itbi-relatorios"
 RECIFE_URL = "https://dados.recife.pe.gov.br/dataset/ae32808e-ab98-4fe4-bacf-a72b2ac14551/resource/fc95e204-a121-4b7a-94b2-e4420539c0d1/download/itbi_2026.csv"
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as response:
-        body = response.read()
-        if len(body) < 1000:
-            raise RuntimeError(f"Download suspeitamente pequeno ({len(body)} bytes): {url}")
-        return body
+    last_error = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=120) as response:
+                body = response.read()
+                if len(body) < 1000:
+                    raise RuntimeError(f"Download suspeitamente pequeno ({len(body)} bytes): {url}")
+                return body
+        except Exception as exc:
+            last_error = exc
+            if attempt < 3:
+                wait = 5 * (2 ** attempt)
+                print(f"Download falhou (tentativa {attempt + 1}/4): {exc}; nova tentativa em {wait}s")
+                time.sleep(wait)
+    raise last_error
 
 def decode_csv(body):
     for enc in ("utf-8-sig", "cp1252", "latin-1"):
@@ -153,8 +165,12 @@ def update_sp():
             normalized = [str(v or "").strip().lower() for v in row]
             joined = " ".join(normalized)
             nonempty = [v for v in row if v is not None and str(v).strip()]
-            date_header = any("data" in str(v or "").strip().lower() for v in nonempty)
-            base_header = any(("base" in str(v or "").strip().lower() and "calculo" in str(v or "").strip().lower()) for v in nonempty)
+            def header_key(value):
+                value = unicodedata.normalize("NFKD", str(value or "").strip().lower())
+                return "".join(ch for ch in value if not unicodedata.combining(ch))
+            normalized_headers = [header_key(value) for value in nonempty]
+            date_header = any("data" in value for value in normalized_headers)
+            base_header = any("base" in value and "calcul" in value for value in normalized_headers)
             if header is None and date_header and base_header and len(nonempty) >= 12:
                 # O arquivo da PMSP pode trazer colunas finais vazias/mescladas.
                 header = [str(v or "").strip() for v in row]
