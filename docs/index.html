@@ -1247,17 +1247,67 @@ html, body {
 
   function parseDataFortaleza(texto) {
     if (!texto) return null;
-    var m = texto.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-    if (!m) return null;
-    return { d: parseInt(m[1], 10), mo: parseInt(m[2], 10), y: parseInt(m[3], 10) };
+    texto = String(texto).trim().replace(/^["']|["']$/g, "");
+    var m = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return { d: parseInt(m[1], 10), mo: parseInt(m[2], 10), y: parseInt(m[3], 10) };
+    m = texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return { d: parseInt(m[3], 10), mo: parseInt(m[2], 10), y: parseInt(m[1], 10) };
+    return null;
   }
-
   function converterRegistroFortaleza(campos, anoPedido) {
+    // Layout de 34 colunas do CSV atualmente publicado no repositório de produção.
+    // Os campos vêm entre aspas; removemos as aspas externas antes de converter.
+    if (campos.length === 34) {
+      function atual(i) {
+        var v = campos[i];
+        if (v === undefined || v === null) return null;
+        v = String(v).trim().replace(/^["']|["']$/g, "").trim();
+        return v === "" ? null : v;
+      }
+      function numeroAtual(i) {
+        var v = atual(i);
+        if (v === null) return null;
+        v = v.replace(/\./g, "").replace(",", ".");
+        var n = parseFloat(v);
+        return isNaN(n) ? null : n;
+      }
+      var exercicio = parseInt(atual(5), 10);
+      if (exercicio !== anoPedido) return null;
+      var dataCadastro = parseDataFortaleza(atual(6));
+      var dataTransacao = parseDataFortaleza(atual(27));
+      var dataConstrucaoAtual = parseDataFortaleza(atual(19));
+      var fracao = numeroAtual(16);
+      return {
+        cidadeNome: "Fortaleza",
+        estadoSigla: "CE",
+        ano: exercicio,
+        dataEstimativa: dataCadastro,
+        dataPagamento: dataTransacao,
+        dataReferencia: dataTransacao || dataCadastro,
+        baseCalculo: numeroAtual(30),
+        percTransmitido: fracao !== null ? fracao * 100 : null,
+        finalidadeConstrucao: atual(21),
+        logradouro: atual(11),
+        numeroEndereco: atual(12),
+        numeroUnidade: null,
+        complementoEndereco: null,
+        bairro: atual(10),
+        cep: atual(9),
+        areaTotalTerreno: numeroAtual(17),
+        areaConstrTotal: numeroAtual(18),
+        areaConstrPrivativa: null,
+        anoConstrucao: dataConstrucaoAtual ? dataConstrucaoAtual.y : null,
+        numeroMatricula: atual(2),
+        numeroZona: atual(26),
+        situacao: null
+      };
+    }
+    // Layout anterior de 31 colunas, mantido para compatibilidade.
     if (campos.length < 31) return null;
     function c(i) {
       var v = campos[i];
       if (v === undefined) return null;
-      v = v.trim();
+      v = String(v).trim().replace(/^["']|["']$/g, "").trim();
       return v === "" ? null : v;
     }
     function num(i) {
@@ -1268,22 +1318,17 @@ html, body {
     }
     var ano = c(4) ? parseInt(c(4), 10) : null;
     if (ano !== anoPedido) return null;
-
     var fracaoIdeal = num(13);
     var dataConstrucao = parseDataFortaleza(c(16));
     var dataEstimativa = parseDataFortaleza(c(5));
     var dataPagamento = parseDataFortaleza(c(24));
-    var dataReferencia = dataPagamento || dataEstimativa;
-    // A fonte municipal está atualizada até junho de 2026; descarta períodos posteriores.
-    if (ano === 2026 && dataReferencia && (dataReferencia.y > 2026 || (dataReferencia.y === 2026 && dataReferencia.mo > 6))) return null;
-
     return {
       cidadeNome: "Fortaleza",
       estadoSigla: "CE",
       ano: ano,
       dataEstimativa: dataEstimativa,
       dataPagamento: dataPagamento,
-      dataReferencia: dataReferencia,
+      dataReferencia: dataPagamento || dataEstimativa,
       baseCalculo: num(27),
       percTransmitido: fracaoIdeal !== null ? fracaoIdeal * 100 : null,
       finalidadeConstrucao: c(18),
@@ -1302,9 +1347,6 @@ html, body {
       situacao: c(19)
     };
   }
-
-
-  // Correção robusta com Trava Global de Outliers para Porto Alegre
   function corrigirValorPoaConhecido(r) {
     if (!r || r.cidadeNome !== "Porto Alegre") return r;
 
@@ -1415,7 +1457,7 @@ html, body {
       arquivoLocal: "data/itbi-fortaleza.csv",
       chaveCache: function () { return "fortaleza_completo"; },
       baixarCsv: function () {
-        return fetch(this.arquivoLocal).then(function (resp) {
+        return fetch(this.arquivoLocal + "?v=20261208-fortaleza-prod-34col").then(function (resp) {
           if (!resp.ok) throw new Error("HTTP " + resp.status + " (arquivo local itbi-fortaleza.csv)");
           return resp.arrayBuffer();
         }).then(function (buffer) {
