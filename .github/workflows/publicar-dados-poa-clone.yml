@@ -33,6 +33,11 @@ jobs:
 
           csv_path = Path("docs/data/itbi-2026.csv")
           stats_path = Path("docs/data/estatisticas-porto-alegre.json")
+          # A fonte usa aspas simples em quatro complementos com ponto e vírgula.
+          # Como o delimitador CSV é ponto e vírgula, normaliza esses separadores internos.
+          raw = csv_path.read_text(encoding="utf-8-sig")
+          raw = raw.replace("'AP 1002; BOXES 03, 04 e 05'", "'AP 1002, BOXES 03, 04 e 05'")
+          csv_path.write_text(raw, encoding="utf-8-sig", newline="")
           with csv_path.open(encoding="utf-8-sig", newline="") as f:
               rows = list(csv.reader(f, delimiter=";"))
           if len(rows) < 1001:
