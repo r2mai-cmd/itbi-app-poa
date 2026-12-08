@@ -45,13 +45,22 @@ def parse_date(value):
     if isinstance(value, (datetime, date)):
         return value.date() if isinstance(value, datetime) else value
     value = str(value or "").strip().strip('"').strip("'")
+    if not value:
+        return None
+    # ISO com ou sem hora/fuso, datas locais e variações das prefeituras.
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.date()
+    except ValueError:
+        pass
     for fmt in ("%d/%m/%Y", "%Y/%m/%d", "%Y-%m-%d", "%d-%m-%Y",
                 "%Y/%m/%d %H:%M:%S", "%Y-%m-%d %H:%M:%S",
-                "%d/%m/%Y %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
+                "%d/%m/%Y %H:%M:%S", "%Y-%m-%dT%H:%M:%S",
+                "%d/%m/%Y %H:%M", "%Y/%m/%d %H:%M"):
         try:
             return datetime.strptime(value[:19], fmt).date()
         except ValueError:
-            pass
+            continue
     return None
 
 def validate_rows(rows, label, min_rows=20):
@@ -60,7 +69,9 @@ def validate_rows(rows, label, min_rows=20):
     width = max(len(r) for r in rows)
     if width < 18:
         raise RuntimeError(f"{label}: esperado layout de pelo menos 18 colunas; encontrado {width}")
-    dates = [parsed for row in rows[1:] for value in row[:4]
+    # Examina todas as colunas: cada prefeitura posiciona a data da transação
+    # de forma diferente. Só aceita datas completas, nunca ano isolado.
+    dates = [parsed for row in rows[1:] for value in row
              if (parsed := parse_date(value)) is not None]
     if not dates or max(dates).year != 2026:
         raise RuntimeError(f"{label}: não foi possível confirmar registros de 2026")
@@ -99,7 +110,8 @@ def update_bh():
             continue
         current_header = rows[0]
         normalize = lambda value: re.sub(r"\s+", " ", str(value or "").replace("\ufeff", "").strip().strip('"').strip("'")).strip().lower()
-        current_keys = [normalize(value) for value in current_header]
+        aliases = {"endereco": "endereco completo", "endereço": "endereco completo"}
+        current_keys = [aliases.get(normalize(value), normalize(value)) for value in current_header]
         if header is None:
             header = current_header
             canonical_keys = current_keys
