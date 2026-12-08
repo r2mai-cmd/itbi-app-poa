@@ -152,11 +152,26 @@ def update_sp():
     print(f"São Paulo: {count} registros; data mais recente {latest}")
 
 def main():
-    # Todas as cidades são preparadas e validadas em memória/arquivos temporários;
-    # qualquer falha interrompe o job antes do commit.
-    update_sp()
-    update_bh()
-    update_recife()
+    # Cada município é independente: falha em uma fonte não bloqueia as demais.
+    # Cada CSV só é substituído depois de download e validação completos.
+    tasks = [
+        ("Belo Horizonte", update_bh),
+        ("Recife", update_recife),
+        ("São Paulo", update_sp),
+    ]
+    successes, failures = [], []
+    for city, task in tasks:
+        try:
+            task()
+            successes.append(city)
+        except Exception as exc:
+            failures.append((city, str(exc)))
+            print(f"::warning::{city}: atualização não aplicada: {exc}")
+    print(f"Resumo: {len(successes)} cidade(s) atualizada(s); {len(failures)} com falha.")
+    if failures:
+        print("Falhas: " + "; ".join(f"{city}: {reason}" for city, reason in failures))
+    if not successes:
+        raise RuntimeError("Nenhuma cidade foi atualizada; nenhum CSV será publicado.")
 
 if __name__ == "__main__":
     try:
