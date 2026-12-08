@@ -175,7 +175,7 @@ def rebuild_sp_statistics():
 
 def main():
     failures = []
-    for city, task in (("São Paulo", update_sp_from_validated_clone),
+    for city, task in (("São Paulo", lambda: (update_sp_from_validated_clone(), rebuild_sp_statistics())),
                        ("Belo Horizonte", validate_bh_production)):
         try:
             task()
