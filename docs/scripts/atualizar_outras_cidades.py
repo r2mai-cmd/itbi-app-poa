@@ -110,7 +110,11 @@ def update_bh():
             continue
         current_header = rows[0]
         normalize = lambda value: re.sub(r"\s+", " ", str(value or "").replace("\ufeff", "").strip().strip('"').strip("'")).strip().lower()
-        aliases = {"endereco": "endereco completo", "endereço": "endereco completo"}
+        aliases = {
+            "endereco": "endereco completo",
+            "endereço": "endereco completo",
+            "zona uso": "zona uso itbi",
+        }
         current_keys = [aliases.get(normalize(value), normalize(value)) for value in current_header]
         if header is None:
             header = current_header
@@ -148,19 +152,32 @@ def update_sp():
             # A planilha oficial pode ter títulos acima da tabela; identificar a linha de cabeçalho.
             normalized = [str(v or "").strip().lower() for v in row]
             joined = " ".join(normalized)
-            if header is None and ("data" in joined and "base" in joined and len(row) >= 18):
-                header = [str(v or "").strip() for v in row[:18]]
+            nonempty = [v for v in row if v is not None and str(v).strip()]
+            date_header = any("data" in str(v or "").strip().lower() for v in nonempty)
+            base_header = any(("base" in str(v or "").strip().lower() and "calculo" in str(v or "").strip().lower()) for v in nonempty)
+            if header is None and date_header and base_header and len(nonempty) >= 12:
+                # O arquivo da PMSP pode trazer colunas finais vazias/mescladas.
+                header = [str(v or "").strip() for v in row]
+                while len(header) < 18:
+                    header.append("")
+                header = header[:18]
                 output.append(header)
                 continue
-            if header is None or len(row) < 18:
+            if header is None:
                 continue
             values = row[:18]
+            if len(values) < 18:
+                values += [None] * (18 - len(values))
             if not any(v is not None for v in values):
                 continue
             formatted = []
-            for value in values:
+            for index, value in enumerate(values):
                 if isinstance(value, (datetime, date)):
                     formatted.append(value.strftime("%d/%m/%Y"))
+                elif index in (0, 1) and isinstance(value, (int, float)) and 30000 <= value <= 60000:
+                    # Algumas abas armazenam datas como serial Excel sem estilo de data.
+                    from openpyxl.utils.datetime import from_excel
+                    formatted.append(from_excel(value, workbook.epoch).strftime("%d/%m/%Y"))
                 else:
                     formatted.append("" if value is None else str(value).strip())
             key = tuple(formatted)
