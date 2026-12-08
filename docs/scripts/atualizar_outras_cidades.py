@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Atualiza os CSVs anuais de ITBI de SP, BH e Recife com validação fail-closed."""
+import csv
+import io
+import json
+import re
+import sys
+import urllib.request
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+UA = "itbidata-data-updater/1.0 (+https://itbidata.com.br)"
+SP_URL = "https://prefeitura.sp.gov.br/cidade/secretarias/upload/fazenda/arquivos/itbi/GUIAS%20DE%20ITBI%20PAGAS%20%2826112026%29.xlsx"
+BH_API = "https://dados.pbh.gov.br/api/3/action/package_show?id=itbi-relatorios"
+RECIFE_URL = "https://dados.recife.pe.gov.br/dataset/ae32808e-ab98-4fe4-bacf-a72b2ac14551/resource/fc95e204-a121-4b7a-94b2-e4420539c0d1/download/itbi_2026.csv"
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=120) as response:
+        body = response.read()
+        if len(body) < 1000:
+            raise RuntimeError(f"Download suspeitamente pequeno ({len(body)} bytes): {url}")
+        return body
+
+def decode_csv(body):
+    for enc in ("utf-8-sig", "cp1252", "latin-1"):
+        try:
+            return body.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    raise RuntimeError("Não foi possível decodificar CSV")
+
+def rows_from_csv(text):
+    sample = text[:8192]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=";,\t")
+    except csv.Error:
+        dialect = csv.excel
+        dialect.delimiter = ";"
+    return list(csv.reader(io.StringIO(text), dialect))
+
+def validate_rows(rows, label, min_rows=20):
+    if not rows or len(rows) < min_rows:
+        raise RuntimeError(f"{label}: somente {len(rows) if rows else 0} linhas; atualização rejeitada")
+    width = max(len(r) for r in rows)
+    if width < 18:
+        raise RuntimeError(f"{label}: esperado layout de pelo menos 18 colunas; encontrado {width}")
+    dates = []
+    for row in rows[1:]:
+        if len(row) < 2:
+            continue
+        for value in (row[1], row[0]):
+            value = str(value).strip()
+            for fmt in ("%d/%m/%Y", "%Y/%m/%d", "%Y-%m-%d", "%d-%m-%Y"):
+                try:
+                    dates.append(datetime.strptime(value[:10], fmt).date())
+                    break
+                except ValueError:
+                    continue
+            if dates and dates[-1] == dates[-1]:
+                break
+    if not dates or max(dates).year != 2026:
+        raise RuntimeError(f"{label}: não foi possível confirmar registros de 2026")
+    return max(dates), len(rows) - 1
+
+def write_atomic(path, rows):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f, delimiter=";", lineterminator="\n")
+        writer.writerows(rows)
+    tmp.replace(path)
+
+def update_recife():
+    text = decode_csv(get(RECIFE_URL))
+    rows = rows_from_csv(text)
+    latest, count = validate_rows(rows, "Recife")
+    write_atomic(DATA / "itbi-recife-2026.csv", rows)
+    print(f"Recife: {count} registros; data mais recente {latest}")
+
+def update_bh():
+    meta = json.loads(get(BH_API).decode("utf-8"))
+    if not meta.get("success"):
+        raise RuntimeError("API CKAN de Belo Horizonte retornou success=false")
+    resources = []
+    for resource in meta.get("result", {}).get("resources", []):
+        name = str(resource.get("name") or "")
+        if re.search(r"\b2026\b", name) and str(resource.get("format", "")).upper() == "CSV" and resource.get("url"):
+            resources.append(resource)
+    if not resources:
+        raise RuntimeError("Nenhum recurso CSV mensal de 2026 encontrado em Belo Horizonte")
+    resources.sort(key=lambda r: str(r.get("name")))
+    combined, header, seen = [], None, set()
+    for resource in resources:
+        rows = rows_from_csv(decode_csv(get(resource["url"])))
+        if not rows:
+            continue
+        if header is None:
+            header = rows[0]
+            combined.append(header)
+        elif rows[0] != header:
+            raise RuntimeError(f"Cabeçalho divergente no recurso BH: {resource.get('name')}")
+        for row in rows[1:]:
+            if not row or not any(str(c).strip() for c in row):
+                continue
+            key = tuple(row)
+            if key not in seen:
+                seen.add(key)
+                combined.append(row)
+    latest, count = validate_rows(combined, "Belo Horizonte")
+    write_atomic(DATA / "itbi-bh-2026.csv", combined)
+    print(f"Belo Horizonte: {count} registros; {len(resources)} relatórios mensais; data mais recente {latest}")
+
+def update_sp():
+    from openpyxl import load_workbook
+    body = get(SP_URL)
+    workbook = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+    output, header, seen = [], None, set()
+    for sheet in workbook.worksheets:
+        for raw in sheet.iter_rows(values_only=True):
+            row = list(raw)
+            while row and row[-1] is None:
+                row.pop()
+            if not row:
+                continue
+            # A planilha oficial pode ter títulos acima da tabela; identificar a linha de cabeçalho.
+            normalized = [str(v or "").strip().lower() for v in row]
+            joined = " ".join(normalized)
+            if header is None and ("data" in joined and "base" in joined and len(row) >= 18):
+                header = [str(v or "").strip() for v in row[:18]]
+                output.append(header)
+                continue
+            if header is None or len(row) < 18:
+                continue
+            values = row[:18]
+            if not any(v is not None for v in values):
+                continue
+            formatted = []
+            for value in values:
+                if isinstance(value, (datetime, date)):
+                    formatted.append(value.strftime("%d/%m/%Y"))
+                else:
+                    formatted.append("" if value is None else str(value).strip())
+            key = tuple(formatted)
+            if key not in seen:
+                seen.add(key)
+                output.append(formatted)
+    workbook.close()
+    latest, count = validate_rows(output, "São Paulo")
+    write_atomic(DATA / "itbi-sp-2026.csv", output)
+    print(f"São Paulo: {count} registros; data mais recente {latest}")
+
+def main():
+    # Todas as cidades são preparadas e validadas em memória/arquivos temporários;
+    # qualquer falha interrompe o job antes do commit.
+    update_sp()
+    update_bh()
+    update_recife()
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"::error::{exc}", file=sys.stderr)
+        raise
