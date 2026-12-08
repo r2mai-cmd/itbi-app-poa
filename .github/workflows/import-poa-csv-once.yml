@@ -1,0 +1,39 @@
+name: Importa CSVs POA validados do clone
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-poa-csv-once.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Baixa e valida as bases do clone
+        run: |
+          set -euo pipefail
+          curl -fL "https://raw.githubusercontent.com/r2mai-cmd/Itbidata-clone-tester/main/docs/data/itbi-2025.csv" -o docs/data/itbi-2025.csv
+          curl -fL "https://raw.githubusercontent.com/r2mai-cmd/Itbidata-clone-tester/main/docs/data/itbi-2026.csv" -o docs/data/itbi-2026.csv
+          test "$(wc -l < docs/data/itbi-2025.csv)" -gt 50000
+          test "$(wc -l < docs/data/itbi-2026.csv)" -gt 50000
+          head -n 1 docs/data/itbi-2025.csv | grep -q "data_estimativa"
+          head -n 1 docs/data/itbi-2026.csv | grep -q "data_estimativa"
+          tail -n 2 docs/data/itbi-2026.csv | grep -q "2026-12-04"
+      - name: Publica os CSVs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/itbi-2025.csv docs/data/itbi-2026.csv
+          if git diff --cached --quiet; then
+            echo "As bases já estão atualizadas."
+          else
+            git commit -m "Atualiza bases ITBI Porto Alegre 2025 e 2026"
+            git push origin HEAD:main
+          fi
