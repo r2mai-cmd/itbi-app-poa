@@ -1396,7 +1396,7 @@ html, body {
         2022: "data/itbi-2022.csv", 
         2023: "data/itbi-2023.csv", 
         2024: "data/itbi-2024.csv", 
-        2025: "data/itbi-2025.csv", 
+        2025: "itbi-2025.csv", 
         2026: "data/itbi-2026.csv" 
       },
       chaveCache: function (ano) { return "poa_" + ano; },
@@ -1422,12 +1422,19 @@ html, body {
           if (ano === 2026) {
             var primeiraLinha = texto.split(/\r?\n/, 1)[0];
             var cabecalho = parseLinhaCsv(primeiraLinha);
-            var cabecalhoValido = cabecalho.length >= 19 &&
+
+            // Aceita os dois layouts oficiais: histórico (18 colunas) e o
+            // layout com numero_guia adicional na primeira coluna (19 colunas).
+            var layoutHistorico = cabecalho.length >= 18 &&
+              normalizarParaBusca(cabecalho[0]) === "DATA_ESTIMATIVA" &&
+              normalizarParaBusca(cabecalho[5]) === "LOGRADOURO";
+            var layoutComGuia = cabecalho.length >= 19 &&
               normalizarParaBusca(cabecalho[0]) === "NUMERO_GUIA" &&
               normalizarParaBusca(cabecalho[1]) === "DATA_ESTIMATIVA" &&
               normalizarParaBusca(cabecalho[6]) === "LOGRADOURO";
-            if (!cabecalhoValido) {
-              throw new Error("O CSV 2026 recebido não tem o formato esperado (19 colunas, começando por numero_guia). Atualize a página e tente novamente.");
+
+            if (!layoutHistorico && !layoutComGuia) {
+              throw new Error("O CSV 2026 recebido não corresponde a nenhum dos layouts esperados. Atualize a página e tente novamente.");
             }
           }
 
