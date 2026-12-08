@@ -1,0 +1,90 @@
+name: Publicar dados de Porto Alegre validados no clone
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publicar-dados-poa-clone.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout da produção
+        uses: actions/checkout@v4
+
+      - name: Baixar arquivos já validados no clone
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/r2mai-cmd/Itbidata-clone-tester/main/docs/data"
+          curl -fL --retry 3 "$BASE/itbi-2026.csv" -o docs/data/itbi-2026.csv
+          curl -fL --retry 3 "$BASE/estatisticas-porto-alegre.json" -o docs/data/estatisticas-porto-alegre.json
+
+      - name: Validar CSV e estatísticas antes de publicar
+        run: |
+          python - <<'PY'
+          import csv, json
+          from datetime import date, datetime
+          from pathlib import Path
+
+          csv_path = Path("docs/data/itbi-2026.csv")
+          stats_path = Path("docs/data/estatisticas-porto-alegre.json")
+          with csv_path.open(encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.reader(f, delimiter=";"))
+          if len(rows) < 1001:
+              raise SystemExit(f"Base insuficiente: {len(rows)-1} registros")
+          if len(rows[0]) != 18 or any(len(row) != 18 for row in rows[1:] if row):
+              raise SystemExit("CSV fora do layout esperado de 18 colunas")
+          dates = []
+          for row in rows[1:]:
+              for value in row[:2]:
+                  value = value.strip()
+                  if not value:
+                      continue
+                  parsed = None
+                  for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%Y/%m/%d %H:%M:%S"):
+                      try:
+                          parsed = datetime.strptime(value[:19], fmt).date()
+                          break
+                      except ValueError:
+                          pass
+                  if parsed:
+                      dates.append(parsed)
+          if not dates:
+              raise SystemExit("Nenhuma data válida encontrada no CSV")
+          latest = max(dates)
+          if latest > date.today():
+              raise SystemExit(f"Data futura detectada: {latest}")
+          stats = json.loads(stats_path.read_text(encoding="utf-8"))
+          if stats.get("cidade") != "Porto Alegre - RS" or not stats.get("historico_mensal"):
+              raise SystemExit("Arquivo de estatísticas inválido")
+          max_month = max((int(x["ano"]), int(x["mes"])) for x in stats["historico_mensal"])
+          if max_month > (date.today().year, date.today().month):
+              raise SystemExit(f"Estatísticas contêm mês futuro: {max_month}")
+          print(f"CSV validado: {len(rows)-1} registros; data mais recente: {latest}")
+          print(f"Estatísticas validadas: {len(stats['historico_mensal'])} agrupamentos; último mês: {max_month}")
+          PY
+
+      - name: Atualizar data da fonte e publicar somente os arquivos de Porto Alegre
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("docs/data/atualizacoes.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["porto-alegre"]["fonte_atualizada_em"] = "06/12/2026"
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/itbi-2026.csv docs/data/estatisticas-porto-alegre.json docs/data/atualizacoes.json
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração de dados a publicar."
+          else
+            git commit -m "Atualiza dados de ITBI de Porto Alegre até dezembro de 2026"
+            git push
+          fi
