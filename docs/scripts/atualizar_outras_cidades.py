@@ -41,26 +41,27 @@ def rows_from_csv(text):
         dialect.delimiter = ";"
     return list(csv.reader(io.StringIO(text), dialect))
 
+def parse_date(value):
+    if isinstance(value, (datetime, date)):
+        return value.date() if isinstance(value, datetime) else value
+    value = str(value or "").strip().strip('"').strip("'")
+    for fmt in ("%d/%m/%Y", "%Y/%m/%d", "%Y-%m-%d", "%d-%m-%Y",
+                "%Y/%m/%d %H:%M:%S", "%Y-%m-%d %H:%M:%S",
+                "%d/%m/%Y %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(value[:19], fmt).date()
+        except ValueError:
+            pass
+    return None
+
 def validate_rows(rows, label, min_rows=20):
     if not rows or len(rows) < min_rows:
         raise RuntimeError(f"{label}: somente {len(rows) if rows else 0} linhas; atualização rejeitada")
     width = max(len(r) for r in rows)
     if width < 18:
         raise RuntimeError(f"{label}: esperado layout de pelo menos 18 colunas; encontrado {width}")
-    dates = []
-    for row in rows[1:]:
-        if len(row) < 2:
-            continue
-        for value in (row[1], row[0]):
-            value = str(value).strip()
-            for fmt in ("%d/%m/%Y", "%Y/%m/%d", "%Y-%m-%d", "%d-%m-%Y"):
-                try:
-                    dates.append(datetime.strptime(value[:10], fmt).date())
-                    break
-                except ValueError:
-                    continue
-            if dates and dates[-1] == dates[-1]:
-                break
+    dates = [parsed for row in rows[1:] for value in row[:4]
+             if (parsed := parse_date(value)) is not None]
     if not dates or max(dates).year != 2026:
         raise RuntimeError(f"{label}: não foi possível confirmar registros de 2026")
     return max(dates), len(rows) - 1
@@ -96,18 +97,26 @@ def update_bh():
         rows = rows_from_csv(decode_csv(get(resource["url"])))
         if not rows:
             continue
+        current_header = rows[0]
+        normalize = lambda value: re.sub(r"\s+", " ", str(value or "").replace("\ufeff", "").strip().strip('"').strip("'")).strip().lower()
+        current_keys = [normalize(value) for value in current_header]
         if header is None:
-            header = rows[0]
+            header = current_header
+            canonical_keys = current_keys
             combined.append(header)
-        elif rows[0] != header:
-            raise RuntimeError(f"Cabeçalho divergente no recurso BH: {resource.get('name')}")
+        elif len(set(current_keys)) != len(current_keys) or set(current_keys) != set(canonical_keys):
+            missing = sorted(set(canonical_keys) - set(current_keys))
+            extra = sorted(set(current_keys) - set(canonical_keys))
+            raise RuntimeError(f"Cabeçalho BH incompatível em {resource.get('name')}; faltando={missing}; extras={extra}")
+        positions = {key: idx for idx, key in enumerate(current_keys)}
         for row in rows[1:]:
             if not row or not any(str(c).strip() for c in row):
                 continue
-            key = tuple(row)
+            aligned = [row[positions[key]] if positions[key] < len(row) else "" for key in canonical_keys]
+            key = tuple(aligned)
             if key not in seen:
                 seen.add(key)
-                combined.append(row)
+                combined.append(aligned)
     latest, count = validate_rows(combined, "Belo Horizonte")
     write_atomic(DATA / "itbi-bh-2026.csv", combined)
     print(f"Belo Horizonte: {count} registros; {len(resources)} relatórios mensais; data mais recente {latest}")
