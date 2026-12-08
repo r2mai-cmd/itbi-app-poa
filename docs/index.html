@@ -1044,55 +1044,52 @@ html, body {
   var cacheCsv = {};
 
   function parseLinhaCsv(linha) {
-    // Aceita CSV separado por ponto e vírgula com campos entre aspas
-    // simples (base histórica) ou duplas (formato atual de Porto Alegre).
     var resultado = [];
     var i = 0;
     var n = linha.length;
-
-    while (i < n) {
-      var valor = "";
-      var aspas = null;
-
-      if (linha.charAt(i) === '"' || linha.charAt(i) === "'") {
-        aspas = linha.charAt(i);
-        i++;
+    while (i <= n) {
+      if (i === n) {
+        if (resultado.length === 0 || linha.charAt(linha.length - 1) === ";") {
+          resultado.push("");
+        }
+        break;
       }
-
-      while (i < n) {
-        var caractere = linha.charAt(i);
-
-        if (aspas !== null && caractere === aspas) {
-          // Aspas duplicadas dentro de um campo representam uma aspa literal.
-          if (i + 1 < n && linha.charAt(i + 1) === aspas) {
-            valor += aspas;
-            i += 2;
+      if (linha.charAt(i) === "'") {
+        var sb = "";
+        i++;
+        while (i < n) {
+          if (linha.charAt(i) === "'") {
+            // Aspas duplicadas dentro de um campo representam apóstrofo,
+            // exceto quando a segunda aspa fecha um campo vazio ('').
+            if (i + 1 < n && linha.charAt(i + 1) === "'" &&
+                i + 2 < n && linha.charAt(i + 2) !== ";") {
+              sb += "'";
+              i += 2;
+            } else {
+              i++;
+              break;
+            }
           } else {
-            aspas = null;
+            sb += linha.charAt(i);
             i++;
           }
-        } else if (aspas === null && caractere === ";") {
-          break;
-        } else {
-          valor += caractere;
-          i++;
         }
+        resultado.push(sb);
+        while (i < n && linha.charAt(i) !== ";") i++;
+        if (i < n) { i++; if (i === n) resultado.push(""); } else { break; }
+      } else {
+        var inicio = i;
+        while (i < n && linha.charAt(i) !== ";") i++;
+        resultado.push(linha.substring(inicio, i));
+        if (i < n) { i++; if (i === n) resultado.push(""); } else { break; }
       }
-
-      resultado.push(valor);
-      if (i < n && linha.charAt(i) === ";") i++;
     }
-
-    // Preserva a última coluna vazia quando a linha termina em delimitador.
-    if (n > 0 && linha.charAt(n - 1) === ";") resultado.push("");
-    if (n === 0) resultado.push("");
     return resultado;
   }
 
   function normalizarParaBusca(s) {
     return String(s || "")
       .normalize("NFD")
-      .replace(/^\uFEFF/, "")
       .replace(/[\u0300-\u036f]/g, "")
       .toUpperCase()
       .trim();
@@ -1104,16 +1101,11 @@ html, body {
   // Exemplos: "Av. Prof. Oscar" = "Avenida Professor Oscar".
   function normalizarLogradouro(s) {
     // Uniformiza o tipo da via sem remover partes do nome próprio.
-    var normalizado = normalizarParaBusca(s)
+    return normalizarParaBusca(s)
       .replace(/\b(AVENIDA|AV\.?|RUA|R\.?|TRAVESSA|TV\.?|ALAMEDA|AL\.?|ESTRADA|EST\.?|RODOVIA|ROD\.?|PRACA|PCA\.?|LARGO)\b/g, " ")
       .replace(/\b(DE|DA|DO|DAS|DOS|E)\b/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-
-    // Tipo de via sem nome não é um logradouro pesquisável.
-    // Retornar vazio permite que buscar() interrompa a consulta com aviso,
-    // em vez de tratar "Rua" ou "Avenida" como termo genérico da base.
-    return normalizado;
   }
 
   function parseDataPoa(texto) {
@@ -1212,20 +1204,11 @@ html, body {
 
 
   function converterRegistroPoa(campos, ano) {
-    // A base histórica começa pela data_estimativa. A publicação de 2026
-    // acrescentou numero_guia na primeira coluna, deslocando os campos em 1.
-    // Detecta o novo layout pelo identificador numérico seguido de uma data.
-    var deslocamento = (
-      campos.length >= 19 &&
-      /^\d+$/.test(String(campos[0] || "").trim()) &&
-      parseDataPoa(campos[1]) !== null
-    ) ? 1 : 0;
-
-    if (campos.length < 18 + deslocamento) return null;
+    if (campos.length < 18) return null;
     function c(i) {
-      var v = campos[i + deslocamento];
-      if (v === undefined || v === null) return null;
-      v = String(v).trim();
+      var v = campos[i];
+      if (v === undefined) return null;
+      v = v.trim();
       return v === "" ? null : v;
     }
     function num(i) {
@@ -1403,43 +1386,9 @@ html, body {
       chaveCache: function (ano) { return "poa_" + ano; },
       baixarCsv: function (ano) {
         var arquivoLocal = this.arquivoLocalPorAno[ano];
-        if (!arquivoLocal) {
-          return Promise.reject(new Error("Arquivo CSV não configurado para Porto Alegre em " + ano + "."));
-        }
-
-        // Evita que navegador/CDN reutilize uma cópia antiga do CSV após a
-        // publicação de uma nova estrutura de colunas pela prefeitura.
-        var url = arquivoLocal + "?v=20261207-3";
-        return fetch(url, { cache: "no-store" }).then(function (resp) {
-          if (!resp.ok) {
-            throw new Error("HTTP " + resp.status + " ao carregar " + arquivoLocal);
-          }
+        return fetch(arquivoLocal).then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status + " (arquivo local " + arquivoLocal + ")");
           return resp.text();
-        }).then(function (texto) {
-          if (!texto || !texto.trim()) {
-            throw new Error("O arquivo " + arquivoLocal + " foi carregado vazio.");
-          }
-
-          if (ano === 2026) {
-            var primeiraLinha = texto.split(/\r?\n/, 1)[0];
-            var cabecalho = parseLinhaCsv(primeiraLinha);
-
-            // Aceita os dois layouts oficiais: histórico (18 colunas) e o
-            // layout com numero_guia adicional na primeira coluna (19 colunas).
-            var layoutHistorico = cabecalho.length >= 18 &&
-              normalizarParaBusca(cabecalho[0]) === "DATA_ESTIMATIVA" &&
-              normalizarParaBusca(cabecalho[5]) === "LOGRADOURO";
-            var layoutComGuia = cabecalho.length >= 19 &&
-              normalizarParaBusca(cabecalho[0]) === "NUMERO_GUIA" &&
-              normalizarParaBusca(cabecalho[1]) === "DATA_ESTIMATIVA" &&
-              normalizarParaBusca(cabecalho[6]) === "LOGRADOURO";
-
-            if (!layoutHistorico && !layoutComGuia) {
-              throw new Error("O CSV 2026 recebido não corresponde a nenhum dos layouts esperados. Atualize a página e tente novamente.");
-            }
-          }
-
-          return texto;
         });
       },
       processarCsv: function (texto, ano) {
@@ -1452,12 +1401,6 @@ html, body {
             var reg = converterRegistroPoa(parseLinhaCsv(linha), ano);
             if (reg) registros.push(corrigirValorPoaConhecido(reg));
           } catch (e) { /* ignora linha malformada */ }
-        }
-
-        // A base oficial de 2026 contém dezenas de milhares de linhas.
-        // Se nenhuma for interpretada, não apresentar um falso "0 resultados".
-        if (ano === 2026 && registros.length === 0) {
-          throw new Error("O CSV 2026 foi baixado, mas nenhuma transação pôde ser interpretada. Verifique a estrutura do arquivo publicado.");
         }
         return registros;
       }
@@ -1819,9 +1762,6 @@ html, body {
     var fonte = FONTES[cidadeId];
     var anos = anoUnico ? [anoUnico] : fonte.anosDisponiveis;
     var logradouroBusca = normalizarLogradouro(logradouro);
-    if (!logradouroBusca) {
-      return Promise.reject(new Error("Digite o nome da rua ou avenida. Pesquise pelo nome do logradouro, não apenas por \"Rua\", \"Avenida\" ou outra abreviação."));
-    }
     var numeroBusca = numero ? numero.trim() : null;
     var unidadeBusca = unidade ? unidade.trim() : null;
     var registros = [];
@@ -2352,10 +2292,9 @@ html, body {
 
   function executarBusca(forcarAtualizacao, abrirDetalheAutomaticamente) {
     var logradouro = elEndereco.value.trim();
-    var termoNormalizado = normalizarLogradouro(logradouro);
-    if (!termoNormalizado) {
+    if (!logradouro) {
       elFaixaErro.classList.add("ativa");
-      elTextoErro.textContent = "Digite o nome da rua ou avenida. Pesquise pelo nome do logradouro, não apenas por \"Rua\", \"Avenida\" ou outra abreviação.";
+      elTextoErro.textContent = "Digite ao menos parte do nome da rua/avenida.";
       return;
     }
 
