@@ -1092,6 +1092,7 @@ html, body {
   function normalizarParaBusca(s) {
     return String(s || "")
       .normalize("NFD")
+      .replace(/^\uFEFF/, "")
       .replace(/[\u0300-\u036f]/g, "")
       .toUpperCase()
       .trim();
@@ -1396,7 +1397,7 @@ html, body {
         2022: "data/itbi-2022.csv", 
         2023: "data/itbi-2023.csv", 
         2024: "data/itbi-2024.csv", 
-        2025: "itbi-2025.csv", 
+        2025: "data/itbi-2025.csv", 
         2026: "data/itbi-2026.csv" 
       },
       chaveCache: function (ano) { return "poa_" + ano; },
