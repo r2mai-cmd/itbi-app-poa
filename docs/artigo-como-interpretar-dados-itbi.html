@@ -32,9 +32,39 @@ h3{font-size:1.12rem;line-height:1.4;color:#303637;margin:24px 0 7px}
 .check li{margin:7px 0}
 .footer{border-top:1px solid #d8d1c2;margin-top:40px;padding-top:20px;color:#656967;font-size:.9rem}
 @media(max-width:600px){.top{padding:13px 16px}main{margin:14px 10px 28px;padding:22px 18px;border-radius:14px}h2{margin-top:27px}}
+
+.barra-marca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#41464A;width:100%;border-bottom:1px solid rgba(245,243,237,.10)}
+.link-marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:#F5F3ED;min-width:0;flex-shrink:0}
+.barra-marca img{height:38px;width:38px;min-width:38px;display:block;object-fit:cover;object-position:center 10%;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.nome-marca{font-weight:800;font-size:1.15rem;color:#F5F3ED;white-space:nowrap;letter-spacing:-.01em}.nome-marca span{font-weight:400;color:#4FBFB8}
+.menu-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.btn-nav{color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.78rem;padding:7px 12px;border-radius:9999px;border:1px solid #4eb3c4;white-space:nowrap;background:#388e9c;display:inline-flex;align-items:center}
+.btn-nav:hover{background:#087f83}.btn-destaque{background:#087f83;border-color:#4eb3c4}
+.dropdown{position:relative;display:inline-block}.dropdown-conteudo{display:none;position:absolute;right:0;top:100%;min-width:245px;background:#41464A;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.45);z-index:100;padding:8px 0;border:1px solid rgba(255,255,255,.12)}
+.dropdown-conteudo a{color:#EDE9DE;padding:10px 16px;text-decoration:none;display:block;font-size:.8rem;font-weight:600}.dropdown-conteudo a:hover{background:rgba(240,145,58,.18);color:#F0913A}
+.dropdown:hover .dropdown-conteudo,.dropdown:focus-within .dropdown-conteudo{display:block}
+.cabecalho-pagina{position:relative;width:100%;height:210px;overflow:hidden;margin:0}.cabecalho-pagina>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.cabecalho-pagina-veu{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,26,31,.93),rgba(20,26,31,.68) 55%,rgba(20,26,31,.22));pointer-events:none}
+.cabecalho-pagina-texto{position:absolute;left:0;right:0;bottom:0;padding:22px;max-width:1200px;margin:0 auto}
+.cabecalho-pagina-texto h1{margin:0;color:#fff;font-size:clamp(1.35rem,3vw,2rem);line-height:1.2;font-weight:800;text-transform:uppercase}
+.cabecalho-pagina-texto p{margin:7px 0 0;color:rgba(255,255,255,.9);font-size:.88rem;max-width:58ch;line-height:1.45}
+@media(max-width:650px){.barra-marca{padding:10px 12px;gap:8px;align-items:center}.link-marca{gap:7px}.barra-marca img{height:32px;width:32px;min-width:32px}.nome-marca{font-size:.95rem}.menu-nav{gap:4px}.btn-nav{font-size:.65rem;padding:6px 8px}.cabecalho-pagina{height:170px}.cabecalho-pagina-texto{padding:17px}.cabecalho-pagina-texto p{font-size:.8rem}}
+@media(max-width:390px){.barra-marca{flex-wrap:wrap}.menu-nav{width:100%;justify-content:space-between}.btn-nav{font-size:.67rem;padding:6px 8px}}
+
 </style>
 </head><body>
-<header class="top"><a class="brand" href="index.html">itbi<span>data</span></a><a href="artigos.html">Todos os artigos</a></header>
+<div class="barra-marca">
+  <a href="index.html" class="link-marca"><img src="./favicon.png" alt="itbidata" /><span class="nome-marca">itbi<span>data</span></span></a>
+  <nav class="menu-nav" aria-label="Navegação principal">
+    <a href="index.html" class="btn-nav">Pesquisa</a>
+    <a href="artigos.html" class="btn-nav btn-destaque">Artigos</a>
+    <a href="estatisticas.html" class="btn-nav">Estatísticas</a>
+    <div class="dropdown"><a href="#" class="btn-nav">Simuladores ▾</a><div class="dropdown-conteudo">
+      <a href="simulador-financiamento.html">Financiamento (SAC x PRICE)</a><a href="calculadora-itbi.html">Custos de ITBI e Registro</a><a href="poder-de-compra.html">Poder de Compra e Renda</a><a href="comprar-ou-alugar.html">Comprar ou Alugar?</a><a href="calculadora-m2.html">Preço do Metro Quadrado (m²)</a><a href="consorcio-vs-financiamento.html">Consórcio vs. Financiamento</a>
+    </div></div>
+  </nav>
+</div>
+<header class="cabecalho-pagina"><img src="./banner.jpg" alt="Mercado imobiliário e análise de dados de ITBI" /><div class="cabecalho-pagina-veu"></div><div class="cabecalho-pagina-texto"><h1>Guias e análises do mercado imobiliário</h1><p>Conceitos, custos e indicadores para decisões imobiliárias mais informadas.</p></div></header>
 <main><div class="kicker">Guia · Dados públicos</div>
 <h1>Como interpretar dados de ITBI sem confundir registro com preço de mercado</h1>
 <div class="meta">Publicado em 8 de dezembro de 2026 · Leitura aproximada: 6 minutos</div>
