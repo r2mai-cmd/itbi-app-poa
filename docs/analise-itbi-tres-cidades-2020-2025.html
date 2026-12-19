@@ -18,13 +18,53 @@ table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:.92rem}th
 .chart{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}.chart-row{display:grid;grid-template-columns:70px 1fr 85px;gap:10px;align-items:center;margin:10px 0;font-size:.9rem}.track{height:13px;background:#e8e5dd;border-radius:20px;overflow:hidden}.bar{height:100%;background:#168b87;border-radius:20px}.chart-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .source{font-size:.9rem;color:var(--muted)}a{color:var(--teal);font-weight:700}.footer{border-top:1px solid var(--line);margin-top:38px;padding-top:18px;color:var(--muted);font-size:.9rem}
 @media(max-width:650px){.top{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:1fr}.chart-row{grid-template-columns:54px 1fr 76px;gap:7px;font-size:.82rem}main{margin:14px 9px 28px;padding:22px 17px}table{font-size:.82rem}th,td{padding:8px 7px}}
+
+/* Cabeçalho compartilhado com a identidade visual principal do itbidata */
+.barra-marca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#41464A;width:100%;border-bottom:1px solid rgba(245,243,237,.10)}
+.link-marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:#F5F3ED;min-width:0;flex-shrink:0}
+.barra-marca img{height:38px;width:38px;min-width:38px;display:block;object-fit:cover;object-position:center 10%;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.nome-marca{font-weight:800;font-size:1.15rem;color:#F5F3ED;white-space:nowrap;letter-spacing:-.01em}
+.nome-marca span{font-weight:400;color:#4FBFB8}
+.menu-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.btn-nav{color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.78rem;padding:7px 12px;border-radius:9999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap;background:transparent;display:inline-flex;align-items:center}
+.btn-nav:hover{background:rgba(255,255,255,.12)}
+.btn-destaque{background:#388e9c;border-color:#4eb3c4}
+.dropdown{position:relative;display:inline-block}
+.dropdown-conteudo{display:none;position:absolute;right:0;top:100%;min-width:245px;background:#41464A;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.45);z-index:100;padding:8px 0;border:1px solid rgba(255,255,255,.12)}
+.dropdown-conteudo a{color:#EDE9DE;padding:10px 16px;text-decoration:none;display:block;font-size:.8rem;font-weight:600}
+.dropdown-conteudo a:hover{background:rgba(240,145,58,.18);color:#F0913A}
+.dropdown:hover .dropdown-conteudo,.dropdown:focus-within .dropdown-conteudo{display:block}
+@media(max-width:650px){.barra-marca{padding:10px 12px;gap:8px;align-items:center}.link-marca{gap:7px}.barra-marca img{height:32px;width:32px;min-width:32px}.nome-marca{font-size:.95rem}.menu-nav{gap:4px}.btn-nav{font-size:.65rem;padding:6px 8px}}
+@media(max-width:390px){.barra-marca{flex-wrap:wrap}.menu-nav{width:100%;justify-content:space-between}.btn-nav{font-size:.67rem;padding:6px 8px}}
+
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"O que os dados de ITBI revelam sobre Porto Alegre, São Paulo e Belo Horizonte (2020–2025)","description":"Análise original de registros municipais de transações imobiliárias entre 2020 e 2025.","inLanguage":"pt-BR","datePublished":"2026-12-19","dateModified":"2026-12-19","author":{"@type":"Organization","name":"itbidata"},"publisher":{"@type":"Organization","name":"itbidata","url":"https://itbidata.com.br/"},"mainEntityOfPage":"https://itbidata.com.br/analise-itbi-tres-cidades-2020-2025.html"}
 </script>
 </head>
 <body>
-<header class="top"><a class="brand" href="index.html">itbi<span>data</span></a><nav class="nav" aria-label="Navegação principal"><a href="index.html">Pesquisa</a><a href="estatisticas.html">Estatísticas</a><a href="artigos.html">Artigos e análises</a><a href="metodologia.html">Metodologia</a></nav></header>
+<div class="barra-marca">
+  <a href="index.html" class="link-marca">
+    <img src="./favicon.png" alt="itbidata" />
+    <span class="nome-marca">itbi<span>data</span></span>
+  </a>
+  <nav class="menu-nav" aria-label="Navegação principal">
+    <a href="index.html" class="btn-nav">Pesquisa</a>
+    <a href="artigos.html" class="btn-nav btn-destaque">Artigos</a>
+    <a href="estatisticas.html" class="btn-nav">Estatísticas</a>
+    <div class="dropdown">
+      <a href="#" class="btn-nav btn-destaque">Simuladores ▾</a>
+      <div class="dropdown-conteudo">
+        <a href="simulador-financiamento.html">Financiamento (SAC x PRICE)</a>
+        <a href="calculadora-itbi.html">Custos de ITBI e Registro</a>
+        <a href="poder-de-compra.html">Poder de Compra e Renda</a>
+        <a href="comprar-ou-alugar.html">Comprar ou Alugar?</a>
+        <a href="calculadora-m2.html">Preço do Metro Quadrado (m²)</a>
+        <a href="consorcio-vs-financiamento.html">Consórcio vs. Financiamento</a>
+      </div>
+    </div>
+  </nav>
+</div>
 <main>
 <div class="kicker">Estudo de dados · Mercado imobiliário</div>
 <h1>O que os dados de ITBI revelam sobre três capitais entre 2020 e 2025?</h1>
