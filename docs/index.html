@@ -2253,10 +2253,36 @@ html, body {
     });
   }
 
-  elBtnPrimeira.addEventListener("click", function () { paginaAtual = 1; renderizarResultados(ultimosRegistros); });
-  elBtnAnterior.addEventListener("click", function () { if (paginaAtual > 1) { paginaAtual--; renderizarResultados(ultimosRegistros); } });
-  elBtnProxima.addEventListener("click", function () { var totalP = Math.ceil(ultimosRegistros.length / tamanhoPagina) || 1; if (paginaAtual < totalP) { paginaAtual++; renderizarResultados(ultimosRegistros); } });
-  elBtnUltima.addEventListener("click", function () { paginaAtual = Math.ceil(ultimosRegistros.length / tamanhoPagina) || 1; renderizarResultados(ultimosRegistros); });
+  function voltarAoInicioDaLista() {
+    // Leva o usuário ao cabeçalho dos resultados, sem voltar ao topo de toda a página.
+    elBarraTopoResultados.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  elBtnPrimeira.addEventListener("click", function () {
+    paginaAtual = 1;
+    renderizarResultados(ultimosRegistros);
+    voltarAoInicioDaLista();
+  });
+  elBtnAnterior.addEventListener("click", function () {
+    if (paginaAtual > 1) {
+      paginaAtual--;
+      renderizarResultados(ultimosRegistros);
+      voltarAoInicioDaLista();
+    }
+  });
+  elBtnProxima.addEventListener("click", function () {
+    var totalP = Math.ceil(ultimosRegistros.length / tamanhoPagina) || 1;
+    if (paginaAtual < totalP) {
+      paginaAtual++;
+      renderizarResultados(ultimosRegistros);
+      voltarAoInicioDaLista();
+    }
+  });
+  elBtnUltima.addEventListener("click", function () {
+    paginaAtual = Math.ceil(ultimosRegistros.length / tamanhoPagina) || 1;
+    renderizarResultados(ultimosRegistros);
+    voltarAoInicioDaLista();
+  });
   
   elSelectTamanhoPagina.addEventListener("change", function () {
     tamanhoPagina = parseInt(this.value, 10);
