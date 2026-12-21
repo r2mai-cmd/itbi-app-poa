@@ -1,6 +1,6 @@
 {
   "belo-horizonte": {
-    "fingerprint": "ea6a86111547342d3234a479b9eb29f553e69bc44bf78d8353178fcd8be4fa72",
+    "fingerprint": "dc8d406926c551ff069e878df5660fcd90394fe9cb49346bc0d2d8762c924cbd",
     "nome": "Belo Horizonte",
     "package_name": "ITBI Relatórios",
     "recursos": [
@@ -285,6 +285,16 @@
         "url": "https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a/resource/0773a6b9-b107-4692-9b85-760221ec3abb/download/pda_itbi_relatorio_202603.csv"
       },
       {
+        "created": "2026-12-16T17:41:46.855812",
+        "format": "CSV",
+        "hash": "ffa7a9ee8f1cdfa9c5e4a204fd56dcb5",
+        "id": "3ec0d42e-5ca2-4937-97c7-dd7a09973f06",
+        "last_modified": "2026-12-16T17:41:46.686189",
+        "name": "2026 - Novembro - ITBI Relatórios",
+        "size": 446343,
+        "url": "https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a/resource/3ec0d42e-5ca2-4937-97c7-dd7a09973f06/download/pda_itbi_relatorio_202611.csv"
+      },
+      {
         "created": "2026-12-04T14:09:11.282780",
         "format": "CSV",
         "hash": "80819b32318b7a80b9f1b844d3f80789",
@@ -337,10 +347,10 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.pbh.gov.br/api/3/action/package_show?id=itbi-relatorios",
-    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
+    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
   },
   "fortaleza": {
-    "fingerprint": "e1128cc159da1faeb4b79f3d545b0619bb8442ba9845585cc9126de0adb2f011",
+    "fingerprint": "44847d2c4b7301ca50b0bdb38d36022690c161c292bd447a37dac05bb9c883f3",
     "nome": "Fortaleza",
     "package_name": "Imposto sobre Transmissão de Bens Imóveis (ITBI)",
     "recursos": [
@@ -349,15 +359,15 @@
         "format": "CSV",
         "hash": "",
         "id": "46324d49-9809-4d32-8e5c-b4b570f067ce",
-        "last_modified": "2026-10-19T17:24:10.072861",
+        "last_modified": "2026-12-18T11:26:18.466330",
         "name": "Imposto sobre Transmissão de Bens Imóveis (ITBI)",
-        "size": 41851304,
-        "url": "https://dados.fortaleza.ce.gov.br/dataset/32608ed2-e4ad-4cd2-b7bc-deea35dd189f/resource/46324d49-9809-4d32-8e5c-b4b570f067ce/download/dados_abertos_itbi_transacoes_imobiliarias.csv"
+        "size": 80918787,
+        "url": "https://dados.fortaleza.ce.gov.br/dataset/32608ed2-e4ad-4cd2-b7bc-deea35dd189f/resource/46324d49-9809-4d32-8e5c-b4b570f067ce/download/dados_abertos_itbi_transasoes_imobiliarias.csv"
       }
     ],
     "tipo": "ckan",
     "url": "https://dados.fortaleza.ce.gov.br/api/3/action/package_show?id=dados_abertos_itbi_transacoes_imobiliarias",
-    "verificado_em": "2026-12-15T04:34:06.652170+00:00"
+    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
   },
   "porto-alegre": {
     "fingerprint": "44e8531c832914d244dbb3b746c083598741d15b589173d876daaaad47578086",
@@ -447,7 +457,7 @@
     ],
     "tipo": "ckan",
     "url": "https://dadosabertos.poa.br/api/3/action/package_show?id=itbi",
-    "verificado_em": "2026-12-15T04:34:06.652170+00:00"
+    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
   },
   "recife": {
     "fingerprint": "71604af8d104a92a246acabf77427c612a4dc31e825113169170eb8d32ea7777",
@@ -587,16 +597,16 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.recife.pe.gov.br/api/3/action/package_show?id=imposto-sobre-transmissao-de-bens-imoveis-itbi",
-    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
+    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
   },
   "sao-paulo": {
-    "content_length": 189152,
-    "fingerprint": "0bdc74e69c0e78666bcea8ee9d77d0f26181b3df300764d90c588f289a937ffc",
+    "content_length": 189076,
+    "fingerprint": "8217587a2816276c512624150b8b402f555e3c03c0b2add6d6dbe1d5b0ff7903",
     "last_modified_http": null,
     "nome": "São Paulo",
     "tipo": "pagina",
     "titulo": "<!DOCTYPE html> <html class=\"ltr\" dir=\"ltr\" lang=\"pt-BR\"> <head> <title>Dados das Transações I",
     "url": "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501",
-    "verificado_em": "2026-12-07T21:28:18.525721+00:00"
+    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
   }
 }
