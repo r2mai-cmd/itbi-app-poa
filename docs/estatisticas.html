@@ -56,73 +56,45 @@
   </style>
 <meta name="description" content="Explore indicadores de transações imobiliárias por cidade, bairro e período. Entenda valores médios, preço por metro quadrado, volume de registros e limitações dos dados."><meta content="index, follow" name="robots"/><meta content="Estatísticas de Transações Imobiliárias — itbidata" property="og:title"/><meta content="Explore estatísticas de transações imobiliárias por cidade, bairro e período, com indicadores de valor, R$/m², quantidade de transações e evolução histórica." property="og:description"/><meta content="website" property="og:type"/><meta content="https://www.itbidata.com.br/estatisticas.html" property="og:url"/><link rel="canonical" href="https://www.itbidata.com.br/estatisticas.html">
 <style id="correcao-responsiva-estatisticas">
-html, body {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin: 0;
-  overflow-x: hidden;
-}
-body.fundo-escuro { display: block; }
+html, body { width:100%; max-width:100%; min-width:0; margin:0; overflow-x:hidden; }
+body.fundo-escuro { display:block; }
 .barra-topo {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  flex-wrap: wrap;
-  gap: 10px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+  padding:14px 20px; flex-wrap:nowrap; background:#41464A;
 }
-.barra-topo .marca { flex: 0 1 auto; min-width: 0; }
-.barra-topo .menu-nav {
-  min-width: 0;
-  max-width: 100%;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+.barra-topo .marca { display:flex; align-items:center; gap:12px; min-width:0; flex:0 1 auto; text-decoration:none; color:#F5F3ED; }
+.barra-topo .logo-img { height:38px; width:38px; min-width:38px; object-fit:cover; object-position:center 10%; transform:none; border-radius:50%; background:#fff; }
+.barra-topo .logo-texto { font-size:1.15rem; font-weight:800; white-space:nowrap; color:#F5F3ED; }
+.barra-topo .logo-texto span { color:#4FBFB8; font-weight:400; }
+.barra-topo .menu-nav { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex:0 1 auto; min-width:0; flex-wrap:nowrap; }
+.barra-topo .btn-nav { color:#fff; text-decoration:none; font-weight:700; font-size:.78rem; padding:7px 12px; border-radius:9999px; border:1px solid #4eb3c4; white-space:nowrap; background:#388e9c; display:inline-flex; align-items:center; }
+.barra-topo .dropdown { position:relative; display:inline-block; }
+.barra-topo .dropdown-conteudo { display:none; position:absolute; right:0; top:100%; min-width:245px; max-width:calc(100vw - 24px); background:#41464A; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,.45); z-index:100; padding:8px 0; border:1px solid rgba(255,255,255,.12); }
+.barra-topo .dropdown-conteudo a { color:#EDE9DE; padding:10px 16px; text-decoration:none; display:block; font-size:.8rem; font-weight:600; }
+.barra-topo .dropdown:hover .dropdown-conteudo,.barra-topo .dropdown:focus-within .dropdown-conteudo { display:block; }
+.container-dashboard { width:100%; max-width:1300px; min-width:0; box-sizing:border-box; }
+.container-dashboard > * { min-width:0; max-width:100%; }
+@media (max-width:650px) {
+  .barra-topo { padding:10px 12px; gap:8px; }
+  .barra-topo .marca { gap:7px; }
+  .barra-topo .logo-img { height:32px; width:32px; min-width:32px; }
+  .barra-topo .logo-texto { font-size:.95rem; }
+  .barra-topo .menu-nav { gap:4px; }
+  .barra-topo .btn-nav { font-size:.65rem; padding:6px 8px; }
+  .barra-topo .dropdown-conteudo { right:0; left:auto; }
+  .container-dashboard { padding:18px 14px 44px; gap:18px; }
+  .filtros-dashboard { padding:16px; gap:12px; }
+  .seletor-grupo { flex:1 1 100%; min-width:0; }
+  .seletor-grupo select { width:100%; max-width:100%; }
+  .grid-graficos,.painel-grafico,.cartao { min-width:0; max-width:100%; }
+  .resumo-bases { min-width:0; max-width:100%; }
 }
-.container-dashboard {
-  width: 100%;
-  max-width: 1300px;
-  min-width: 0;
-  box-sizing: border-box;
-}
-.container-dashboard > * { min-width: 0; max-width: 100%; }
-@media (max-width: 760px) {
-  .barra-topo {
-    padding: 10px 12px;
-    justify-content: center;
-    gap: 9px;
-  }
-  .barra-topo .marca {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-  .barra-topo .menu-nav {
-    flex: 1 1 100%;
-    justify-content: center;
-    gap: 5px;
-  }
-  .barra-topo .btn-nav {
-    font-size: .70rem;
-    padding: 7px 9px;
-    min-height: 35px;
-  }
-  .barra-topo .dropdown-conteudo {
-    right: 0;
-    left: auto;
-    max-width: calc(100vw - 24px);
-  }
-  .container-dashboard {
-    padding: 18px 14px 44px;
-    gap: 18px;
-  }
-  .filtros-dashboard { padding: 16px; gap: 12px; }
-  .seletor-grupo { flex: 1 1 100%; min-width: 0; }
-  .seletor-grupo select { width: 100%; max-width: 100%; }
-  .grid-graficos { min-width: 0; }
-  .painel-grafico, .cartao { min-width: 0; max-width: 100%; }
-  .resumo-bases { min-width: 0; max-width: 100%; }
-  .banner-hero { width: 100%; }
+@media (max-width:390px) {
+  .barra-topo { flex-wrap:wrap; justify-content:center; }
+  .barra-topo .marca { justify-content:center; }
+  .barra-topo .menu-nav { width:100%; justify-content:space-between; flex:1 1 100%; }
+  .barra-topo .btn-nav { font-size:.67rem; padding:6px 8px; }
 }
 </style>
 </head>
