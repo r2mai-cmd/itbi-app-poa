@@ -347,7 +347,7 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.pbh.gov.br/api/3/action/package_show?id=itbi-relatorios",
-    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
+    "verificado_em": "2026-12-28T18:39:26.683012+00:00"
   },
   "fortaleza": {
     "fingerprint": "44847d2c4b7301ca50b0bdb38d36022690c161c292bd447a37dac05bb9c883f3",
@@ -367,7 +367,7 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.fortaleza.ce.gov.br/api/3/action/package_show?id=dados_abertos_itbi_transacoes_imobiliarias",
-    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
+    "verificado_em": "2026-12-28T18:39:26.683012+00:00"
   },
   "porto-alegre": {
     "fingerprint": "44e8531c832914d244dbb3b746c083598741d15b589173d876daaaad47578086",
@@ -457,7 +457,7 @@
     ],
     "tipo": "ckan",
     "url": "https://dadosabertos.poa.br/api/3/action/package_show?id=itbi",
-    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
+    "verificado_em": "2026-12-28T18:39:26.683012+00:00"
   },
   "recife": {
     "fingerprint": "71604af8d104a92a246acabf77427c612a4dc31e825113169170eb8d32ea7777",
@@ -597,16 +597,16 @@
     ],
     "tipo": "ckan",
     "url": "https://dados.recife.pe.gov.br/api/3/action/package_show?id=imposto-sobre-transmissao-de-bens-imoveis-itbi",
-    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
+    "verificado_em": "2026-12-28T18:39:26.683012+00:00"
   },
   "sao-paulo": {
-    "content_length": 189076,
-    "fingerprint": "8217587a2816276c512624150b8b402f555e3c03c0b2add6d6dbe1d5b0ff7903",
+    "content_length": 189078,
+    "fingerprint": "20907fa63ba0b29a455eb4b849da0934e9645cd35891e71ac43fde92642adfdf",
     "last_modified_http": null,
     "nome": "São Paulo",
     "tipo": "pagina",
     "titulo": "<!DOCTYPE html> <html class=\"ltr\" dir=\"ltr\" lang=\"pt-BR\"> <head> <title>Dados das Transações I",
     "url": "https://prefeitura.sp.gov.br/web/fazenda/w/acesso_a_informacao/31501",
-    "verificado_em": "2026-12-21T17:38:15.725174+00:00"
+    "verificado_em": "2026-12-28T18:39:26.683012+00:00"
   }
 }
